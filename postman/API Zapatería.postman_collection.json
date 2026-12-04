@@ -1,0 +1,588 @@
+{
+  "info": {
+    "_postman_id": "3d44a847-4db3-453a-9e3f-593dd900388a",
+    "name": "API Zapatería",
+    "description": "Ejecuta en orden: Registro -> Login (guarda el token solo) -> Productos -> Imágenes (multipart; en cada petición elige una imagen en el campo foto).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59359430",
+    "_collection_link": "https://go.postman.co/collection/59359430-3d44a847-4db3-453a-9e3f-593dd900388a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Registro (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@correo.com\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "description": "El primer usuario registrado queda como admin."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (200) - guarda el token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });",
+                  "const datos = pm.response.json();",
+                  "pm.collectionVariables.set(\"token\", datos.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@correo.com\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "GET todos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET por id (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST crear (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"productoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ref\": \"PAS-004\",\n  \"nombre\": \"Bota Montaña\",\n  \"descripcion\": \"Bota resistente para caminar.\",\n  \"categoria\": \"Botas\",\n  \"marca\": \"Andina\",\n  \"talla\": 42,\n  \"color\": \"Negro\",\n  \"cantidad\": 10,\n  \"compra\": 150000,\n  \"venta\": 260000,\n  \"foto\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT reemplazar (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ref\": \"PAS-004\",\n  \"nombre\": \"Bota Montaña II\",\n  \"descripcion\": \"Bota resistente para caminar.\",\n  \"categoria\": \"Botas\",\n  \"marca\": \"Andina\",\n  \"talla\": 42,\n  \"color\": \"Negro\",\n  \"cantidad\": 10,\n  \"compra\": 150000,\n  \"venta\": 270000,\n  \"foto\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH cambiar cantidad (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cantidad\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE eliminar (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "description": "Solo admin. Si el usuario no es admin responde 403."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Imágenes (multipart)",
+      "description": "La imagen viaja junto con los datos del producto (form-data). Se guarda en back-end/uploads/productos y se ve en {{baseUrl}}/uploads/productos/<archivo>.",
+      "item": [
+        {
+          "name": "POST crear con imagen (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", function () { pm.response.to.have.status(201); });",
+                  "const datos = pm.response.json();",
+                  "pm.collectionVariables.set(\"productoFotoId\", datos.id);",
+                  "pm.test(\"La foto quedó guardada\", function () { pm.expect(datos.foto).to.include(\"/uploads/productos/\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "description": "Body > form-data. En el campo foto pulsa \"Select Files\" y elige una imagen. Si no eliges ninguna, el producto se guarda sin imagen nueva.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "ref",
+                  "value": "PAS-005",
+                  "type": "text"
+                },
+                {
+                  "key": "nombre",
+                  "value": "Tenis Urban Gris",
+                  "type": "text"
+                },
+                {
+                  "key": "descripcion",
+                  "value": "Producto con imagen.",
+                  "type": "text"
+                },
+                {
+                  "key": "categoria",
+                  "value": "Tenis",
+                  "type": "text"
+                },
+                {
+                  "key": "marca",
+                  "value": "Paso",
+                  "type": "text"
+                },
+                {
+                  "key": "talla",
+                  "value": "39",
+                  "type": "text"
+                },
+                {
+                  "key": "color",
+                  "value": "Blanco",
+                  "type": "text"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "compra",
+                  "value": "90000",
+                  "type": "text"
+                },
+                {
+                  "key": "venta",
+                  "value": "159900",
+                  "type": "text"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": [],
+                  "description": "Elige aquí una imagen JPG, PNG, WebP o GIF (hasta 5 MB)."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT reemplazar con imagen (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"La foto quedó guardada\", function () { pm.expect(pm.response.json().foto).to.include(\"/uploads/productos/\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoFotoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoFotoId}}"
+              ]
+            },
+            "description": "Body > form-data. En el campo foto pulsa \"Select Files\" y elige una imagen. Si no eliges ninguna, el producto se guarda sin imagen nueva. La imagen anterior se borra del disco.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "ref",
+                  "value": "PAS-005",
+                  "type": "text"
+                },
+                {
+                  "key": "nombre",
+                  "value": "Tenis Urban Gris II",
+                  "type": "text"
+                },
+                {
+                  "key": "descripcion",
+                  "value": "Producto con imagen.",
+                  "type": "text"
+                },
+                {
+                  "key": "categoria",
+                  "value": "Tenis",
+                  "type": "text"
+                },
+                {
+                  "key": "marca",
+                  "value": "Paso",
+                  "type": "text"
+                },
+                {
+                  "key": "talla",
+                  "value": "39",
+                  "type": "text"
+                },
+                {
+                  "key": "color",
+                  "value": "Blanco",
+                  "type": "text"
+                },
+                {
+                  "key": "cantidad",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "compra",
+                  "value": "90000",
+                  "type": "text"
+                },
+                {
+                  "key": "venta",
+                  "value": "169900",
+                  "type": "text"
+                },
+                {
+                  "key": "foto",
+                  "type": "file",
+                  "src": [],
+                  "description": "Elige aquí una imagen JPG, PNG, WebP o GIF (hasta 5 MB)."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE eliminar producto con imagen (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{productoFotoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{productoFotoId}}"
+              ]
+            },
+            "description": "Solo admin. También borra la imagen del producto del disco."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "productoId",
+      "value": "1"
+    },
+    {
+      "key": "productoFotoId",
+      "value": ""
+    }
+  ]
+}
